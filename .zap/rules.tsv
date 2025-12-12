@@ -1,0 +1,126 @@
+# OWASP ZAP Security Rules
+# Implements: PW.5.2
+# ZAP Scanning Rules Configuration for NIST SP 800-218 Compliance
+# Format: RULE_ID	THRESHOLD	STRENGTH	ENABLED
+# THRESHOLD: OFF, LOW, MEDIUM, HIGH
+# STRENGTH: LOW, MEDIUM, HIGH
+# ENABLED: true, false
+#
+# NIST SP 800-218 Security Rules - Basic Configuration
+
+# Directory Browsing (High Priority for PW.1.1)
+0	MEDIUM	MEDIUM	true
+
+# Cross Site Scripting (Reflected) - Critical for web apps (PW.1.1)
+40012	MEDIUM	MEDIUM	true
+
+# Cross Site Scripting (Persistent) - Critical for web apps (PW.1.1)
+40014	MEDIUM	MEDIUM	true
+
+# SQL Injection - Critical database security (PW.1.1)
+40018	MEDIUM	MEDIUM	true
+
+# Path Traversal - File system security (PW.1.1)
+6	MEDIUM	MEDIUM	true
+
+# Remote File Inclusion - Code execution prevention (PW.1.1)
+7	MEDIUM	MEDIUM	true
+
+# Server Side Include - Server-side security (PW.1.1)
+40009	MEDIUM	MEDIUM	true
+
+# Cross Site Scripting (DOM Based) - Client-side security (PW.1.1)
+40026	MEDIUM	MEDIUM	true
+
+# CRLF Injection - HTTP response splitting (PW.1.1)
+40003	MEDIUM	MEDIUM	true
+
+# Parameter Pollution - Input validation (PW.1.1)
+20014	MEDIUM	MEDIUM	true
+
+# Application Error Disclosure - Information leakage (PW.1.1)
+90022	MEDIUM	MEDIUM	true
+
+# X-Frame-Options Header - Clickjacking protection (PW.4.2)
+10020	MEDIUM	MEDIUM	true
+
+# X-Content-Type-Options Header - MIME type sniffing (PW.4.2)
+10021	MEDIUM	MEDIUM	true
+
+# Secure Cookies - Session security (PW.4.2)
+10011	MEDIUM	MEDIUM	true
+
+# Cookie HTTPOnly Flag - Session security (PW.4.2)
+10010	MEDIUM	MEDIUM	true
+
+# Content Security Policy Header - XSS protection (PW.4.2)
+10038	MEDIUM	MEDIUM	true
+
+# HTTPS Content Available via HTTP - Transport security (PW.4.2)
+10047	MEDIUM	MEDIUM	true
+
+# Weak Authentication Method - Authentication security (PW.4.2)
+10105	MEDIUM	MEDIUM	true
+
+# Information Disclosure - Debug Error Messages (PW.1.1)
+10023	MEDIUM	MEDIUM	true
+
+# Session ID in URL Rewrite - Session management (PW.4.2)
+3	MEDIUM	MEDIUM	true
+
+# Session Fixation - Session security (PW.4.2)
+40013	MEDIUM	MEDIUM	true
+
+# Buffer Overflow - Memory safety (less relevant for Rust but good practice)
+30001	LOW	MEDIUM	true
+
+# Format String Error - Input validation (PW.1.1)
+30002	MEDIUM	MEDIUM	true
+
+# Integer Overflow Error - Numeric validation (PW.1.1)
+30003	MEDIUM	MEDIUM	true
+
+# External Redirect - Open redirect vulnerability (PW.1.1)
+20019	MEDIUM	MEDIUM	true
+
+# HTTP Parameter Override - Parameter tampering (PW.1.1)
+20016	MEDIUM	MEDIUM	true
+
+# Anti-CSRF Tokens Check - CSRF protection (PW.1.2)
+20012	MEDIUM	MEDIUM	true
+
+# Private IP Disclosure - Information leakage (PW.1.1)
+2	LOW	MEDIUM	true
+
+# Session Management Response Identified - Session analysis
+10112	LOW	LOW	true
+
+# Timestamp Disclosure - Information leakage
+10096	LOW	LOW	true
+
+# Hash Disclosure - Cryptographic information (PW.4.2)
+10094	LOW	MEDIUM	true
+
+# Base64 Disclosure - Data encoding analysis
+10094	LOW	LOW	true
+
+# Email Disclosure - PII protection
+10040	LOW	MEDIUM	true
+
+# Credit Card Number Disclosure - Sensitive data (PW.4.1)
+10062	HIGH	HIGH	true
+
+# Absence of Anti-CSRF Tokens - CSRF protection (PW.1.2)
+10202	MEDIUM	MEDIUM	true
+
+# X-AspNet-Version Response Header - Information disclosure
+10061	LOW	LOW	true
+
+# X-Powered-By Response Header - Information disclosure
+10037	LOW	LOW	true
+
+# Server Leaks Version Information via "Server" HTTP Response Header
+10036	LOW	LOW	true
+
+# Strict-Transport-Security Header - HTTPS enforcement (PW.4.2)
+10035	MEDIUM	MEDIUM	true

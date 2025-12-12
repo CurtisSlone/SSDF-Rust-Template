@@ -1,0 +1,188 @@
+{
+    // NIST SP 800-218 Debug Configuration
+    // Implements: PO.3.1, PW.3.2
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "lldb",
+            "request": "launch",
+            "name": "Debug Application",
+            "cargo": {
+                "args": [
+                    "build",
+                    "--bin=your-project-name"
+                ],
+                "filter": {
+                    "name": "your-project-name",
+                    "kind": "bin"
+                }
+            },
+            "args": [
+                "--config",
+                "config/development.toml",
+                "--log-level",
+                "debug"
+            ],
+            "cwd": "${workspaceFolder}",
+            "environment": [
+                {
+                    "name": "RUST_LOG",
+                    "value": "debug"
+                },
+                {
+                    "name": "RUST_BACKTRACE",
+                    "value": "1"
+                }
+            ],
+            "sourceLanguages": [
+                "rust"
+            ],
+            "console": "integratedTerminal",
+            "internalConsoleOptions": "neverOpen"
+        },
+        {
+            "type": "lldb",
+            "request": "launch",
+            "name": "Debug Tests",
+            "cargo": {
+                "args": [
+                    "test",
+                    "--no-run",
+                    "--bin=your-project-name"
+                ],
+                "filter": {
+                    "name": "your-project-name",
+                    "kind": "bin"
+                }
+            },
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "environment": [
+                {
+                    "name": "RUST_LOG",
+                    "value": "debug"
+                },
+                {
+                    "name": "RUST_BACKTRACE",
+                    "value": "full"
+                }
+            ],
+            "sourceLanguages": [
+                "rust"
+            ],
+            "console": "integratedTerminal"
+        },
+        {
+            "type": "lldb",
+            "request": "launch",
+            "name": "Debug Security Tests",
+            "cargo": {
+                "args": [
+                    "test",
+                    "--no-run",
+                    "--test",
+                    "security_integration"
+                ],
+                "filter": {
+                    "name": "security_integration",
+                    "kind": "test"
+                }
+            },
+            "args": [
+                "--test-threads=1"
+            ],
+            "cwd": "${workspaceFolder}",
+            "environment": [
+                {
+                    "name": "RUST_LOG",
+                    "value": "debug"
+                },
+                {
+                    "name": "RUST_BACKTRACE",
+                    "value": "full"
+                },
+                {
+                    "name": "SECURITY_TEST_MODE",
+                    "value": "debug"
+                }
+            ],
+            "sourceLanguages": [
+                "rust"
+            ],
+            "console": "integratedTerminal"
+        },
+        {
+            "type": "lldb",
+            "request": "launch",
+            "name": "Debug API Server",
+            "cargo": {
+                "args": [
+                    "build",
+                    "--bin=your-project-server",
+                    "--features=web-ui"
+                ],
+                "filter": {
+                    "name": "your-project-server",
+                    "kind": "bin"
+                }
+            },
+            "args": [
+                "--config",
+                "config/development.toml",
+                "--bind",
+                "127.0.0.1:8080"
+            ],
+            "cwd": "${workspaceFolder}",
+            "environment": [
+                {
+                    "name": "RUST_LOG",
+                    "value": "debug,your_project=trace"
+                },
+                {
+                    "name": "RUST_BACKTRACE",
+                    "value": "1"
+                }
+            ],
+            "sourceLanguages": [
+                "rust"
+            ],
+            "console": "integratedTerminal"
+        },
+        {
+            "type": "lldb",
+            "request": "launch",
+            "name": "Debug CLI Tool",
+            "cargo": {
+                "args": [
+                    "build",
+                    "--bin=your-project-cli"
+                ],
+                "filter": {
+                    "name": "your-project-cli",
+                    "kind": "bin"
+                }
+            },
+            "args": [
+                "validate",
+                "--input",
+                "tests/fixtures/sample.toml",
+                "--verbose"
+            ],
+            "cwd": "${workspaceFolder}",
+            "environment": [
+                {
+                    "name": "RUST_LOG",
+                    "value": "debug"
+                },
+                {
+                    "name": "RUST_BACKTRACE",
+                    "value": "1"
+                }
+            ],
+            "sourceLanguages": [
+                "rust"
+            ],
+            "console": "integratedTerminal"
+        }
+    ]
+}

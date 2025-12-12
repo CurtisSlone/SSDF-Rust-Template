@@ -1,0 +1,84 @@
+# NIST SP 800-218 Compliant Cargo Configuration
+# Implements: PW.3.1, PW.4.1, PW.4.3
+#
+# Run './configure-project.sh' to customize this template
+
+[package]
+name = "my-secure-project"  # Will be updated by configure-project.sh
+version = "0.1.0"
+edition = "2021"
+authors = ["Your Name <your.email@example.com>"]  # Will be updated by configure-project.sh
+license = "MIT OR Apache-2.0"
+description = "A secure Rust project following NIST SP 800-218"  # Will be updated by configure-project.sh
+homepage = "https://github.com/your-org/your-project"  # Will be updated by configure-project.sh
+repository = "https://github.com/your-org/your-project"  # Will be updated by configure-project.sh
+readme = "README.md"
+keywords = ["security", "compliance", "nist-800-218"]  # Will be updated by configure-project.sh
+categories = ["command-line-utilities"]  # Will be updated by configure-project.sh
+
+# Security-focused build profiles
+[profile.release]
+panic = "abort"              # Prevent unwinding attacks
+lto = true                  # Link-time optimization
+codegen-units = 1           # Single compilation unit
+strip = "symbols"           # Remove debug symbols
+overflow-checks = true      # Runtime overflow detection
+debug = false               # No debug info in release
+opt-level = 3              # Maximum optimization
+
+[profile.dev]
+overflow-checks = true      # Overflow detection in development
+panic = "abort"             # Consistent panic behavior
+
+# Feature-based functionality control (PW.4.3)
+[features]
+default = ["core", "security-hardening"]
+
+# Core functionality (always enabled)
+core = []
+
+# Security hardening (enabled by default)
+security-hardening = [
+    "dep:serde",
+    "dep:thiserror"
+]
+
+# Core dependencies with security focus
+[dependencies]
+# Serialization with validation
+serde = { version = "1.0", features = ["derive"], optional = true }
+
+# Error handling
+thiserror = { version = "1.0", optional = true }
+
+# Command line interface (add if needed)
+clap = { version = "4.4", features = ["derive"], optional = true }
+
+# Development and testing dependencies
+[dev-dependencies]
+# Security testing
+tokio-test = "0.4"
+
+# Linting and security configuration
+[lints.rust]
+unsafe_code = "forbid"              # No unsafe code without explicit review
+missing_docs = "warn"               # Encourage documentation
+rust_2018_idioms = "warn"          # Modern patterns
+
+[lints.clippy]
+# Security-focused lints
+expect_used = "forbid"              # Use proper error handling
+unwrap_used = "forbid"              # Use proper error handling
+panic = "forbid"                    # No panics
+integer_arithmetic = "warn"         # Prevent overflows
+indexing_slicing = "warn"          # Bounds checking
+
+# Code quality lints
+all = "warn"
+pedantic = "warn"
+
+# Binary configuration
+[[bin]]
+name = "main"  # Will be updated by configure-project.sh
+path = "src/main.rs"
+required-features = ["core"]

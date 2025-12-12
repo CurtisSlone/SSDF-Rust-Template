@@ -1,0 +1,18 @@
+#!/bin/bash
+# Commit message validation for security compliance
+# This file is copied to .git/hooks/ during project setup
+
+commit_regex='^(feat|fix|docs|style|refactor|test|chore|security)(\(.+\))?: .{1,50}'
+
+if ! grep -qE "$commit_regex" "$1"; then
+    echo "❌ Invalid commit message format"
+    echo "Format: type(scope): description"
+    echo "Types: feat, fix, docs, style, refactor, test, chore, security"
+    echo "Example: feat(auth): add multi-factor authentication"
+    exit 1
+fi
+
+# Check for security-related commits
+if grep -qE "^security" "$1"; then
+    echo "🔒 Security-related commit detected - ensure proper review"
+fi

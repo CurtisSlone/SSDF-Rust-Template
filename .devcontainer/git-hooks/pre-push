@@ -1,0 +1,19 @@
+#!/bin/bash
+# Pre-push hook for final security validation
+# This file is copied to .git/hooks/ during project setup
+
+echo "🛡️  Pre-push security validation..."
+
+# Run comprehensive security checks before push
+if [ -x "scripts/security-checks.sh" ]; then
+    scripts/security-checks.sh
+else
+    echo "⚠️  Security validation script not found"
+fi
+
+# Check for secrets in commits being pushed
+if command -v git-secrets >/dev/null 2>&1; then
+    git secrets --scan
+fi
+
+echo "✅ Pre-push validation complete"

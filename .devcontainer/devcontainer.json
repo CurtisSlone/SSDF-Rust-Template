@@ -1,0 +1,130 @@
+{
+	"name": "NIST SP 800-218 Compliant Rust Development Container",
+	"build": {
+		"context": "..",
+		"dockerfile": "Dockerfile"
+	},
+	// Security: Remove host networking, use port forwarding instead
+	"forwardPorts": [
+		8080,
+		8443
+	],
+	// Security: Mount workspace with appropriate permissions
+	"workspaceFolder": "/workspace",
+	"workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached",
+	// NIST 800-218 Compliance: Setup security tools after container creation
+	"postCreateCommand": "bash .devcontainer/post-create.sh",
+	// Security and development tool configuration
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				// Essential Rust extensions
+				"rust-lang.rust-analyzer",
+				"vadimcn.vscode-lldb",
+				"serayuzgur.crates",
+				"tamasfe.even-better-toml",
+				// NIST 800-218: Security extensions (PW.5.2, PW.3.2)
+				"ms-vscode.vscode-sarif-viewer",
+				"GitHub.vscode-github-actions",
+				"redhat.vscode-yaml",
+				"ms-python.python",
+				// Development Productivity with Security Focus
+				"gruntfuggly.todo-tree", // Track security TODOs
+				"ms-vscode.test-adapter-converter", // Test result visualization
+				"hbenl.vscode-test-explorer", // Test explorer
+				// Code quality and security
+				"usernamehw.errorlens",
+				"streetsidesoftware.code-spell-checker",
+				"gruntfuggly.todo-tree",
+				// Git and workflow security
+				"eamodio.gitlens",
+				"GitHub.vscode-pull-request-github",
+				// Documentation and compliance
+				"yzhang.markdown-all-in-one",
+				"DavidAnson.vscode-markdownlint",
+				"bierner.markdown-mermaid", // Diagram support for threat models
+				"shd101wyy.markdown-preview-enhanced",
+				// JSON and Configuration Security
+				"ms-vscode.vscode-json", // JSON language support
+				"quicktype.quicktype" // JSON schema generation
+			],
+			"settings": {
+				// NIST 800-218: Security-focused Rust analyzer settings (PW.3.2)
+				"rust-analyzer.checkOnSave.command": "clippy",
+				"rust-analyzer.checkOnSave.extraArgs": [
+					"--all-targets",
+					"--all-features",
+					"--",
+					"-D",
+					"warnings",
+					"-D",
+					"clippy::expect_used",
+					"-D",
+					"clippy::unwrap_used",
+					"-D",
+					"clippy::panic",
+					"-D",
+					"clippy::integer_arithmetic",
+					"-D",
+					"clippy::indexing_slicing"
+				],
+				"rust-analyzer.cargo.features": [
+					"security-hardening"
+				],
+				"rust-analyzer.cargo.autoreload": true,
+				"rust-analyzer.inlayHints.enable": true,
+				// Security: File watching and exclusions
+				"files.watcherExclude": {
+					"**/target/**": true,
+					"**/.git/**": true
+				},
+				"search.exclude": {
+					"**/target/**": true,
+					"**/Cargo.lock": false
+				},
+				// NIST 800-218: Security-focused editor settings
+				"files.trimTrailingWhitespace": true,
+				"files.insertFinalNewline": true,
+				"files.trimFinalNewlines": true,
+				"editor.formatOnSave": true,
+				"editor.codeActionsOnSave": {
+					"source.fixAll": "explicit",
+					"source.organizeImports": "explicit"
+				},
+				// Security: Git configuration
+				"git.enableCommitSigning": true,
+				"git.alwaysSignOff": true,
+				// NIST 800-218: Terminal security
+				"terminal.integrated.defaultProfile.linux": "bash",
+				"terminal.integrated.profiles.linux": {
+					"bash": {
+						"path": "/bin/bash",
+						"args": [
+							"--login"
+						]
+					}
+				},
+				// Security: Disable potentially unsafe features
+				"extensions.autoCheckUpdates": false,
+				"extensions.autoUpdate": false,
+				"telemetry.telemetryLevel": "off"
+			}
+		}
+	},
+	// Security: Container runtime options (modified for root user)
+	"runArgs": [
+		"--cap-add=SYS_PTRACE",
+		"--security-opt",
+		"seccomp=unconfined"
+	],
+	// NIST 800-218: Environment variables for security tools
+	"containerEnv": {
+		"CARGO_AUDIT_DISABLE_INFORMATIONAL": "false",
+		"CARGO_DENY_WARNINGS": "true",
+		"RUST_BACKTRACE": "1",
+		"RUST_LOG": "info",
+		"RUSTFLAGS": "-D warnings"
+	},
+	// Security: Lifecycle hooks
+	"postStartCommand": "echo 'NIST SP 800-218 development environment ready' && rustc --version && cargo --version"
+}

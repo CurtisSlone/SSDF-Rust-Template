@@ -1,0 +1,19 @@
+#!/bin/bash
+# Pre-commit hook for NIST 800-218 security validation
+# This file is copied to .git/hooks/ during project setup
+
+set -euo pipefail
+
+echo "🔒 NIST 800-218 Pre-commit Security Validation"
+
+# Find project root
+PROJECT_ROOT="$(git rev-parse --show-toplevel)"
+
+# Run security validation
+if [ -x "$PROJECT_ROOT/scripts/security-checks.sh" ]; then
+    "$PROJECT_ROOT/scripts/security-checks.sh"
+else
+    echo "❌ Security validation script not found"
+    echo "Expected: $PROJECT_ROOT/scripts/security-checks.sh"
+    exit 1
+fi

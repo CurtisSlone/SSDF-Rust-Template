@@ -1,0 +1,22 @@
+# NIST SP 800-218 Cargo Security Configuration
+# Implements: PW.3.1
+
+[build]
+rustflags = [
+    "-D",
+    "warnings",                   # Treat warnings as errors
+    "-D",
+    "unsafe_code",                # Forbid unsafe code globally
+    "-C",
+    "target-feature=+crt-static", # Static linking for security
+    "-C",
+    "overflow-checks=on",         # Enable overflow checks
+]
+
+[env]
+RUST_BACKTRACE = "1"
+RUST_LOG = "info"
+CARGO_AUDIT_DISABLE_INFORMATIONAL = "false"
+
+[net]
+retry = 3

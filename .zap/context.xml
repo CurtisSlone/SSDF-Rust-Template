@@ -1,0 +1,50 @@
+<!-- OWASP ZAP Context Configuration -->
+<!-- Implements: PW.5.2 -->
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<configuration>
+  <context>
+    <name>NIST-800-218-Default</name>
+    <desc>Basic NIST SP 800-218 compliant security testing context</desc>
+    <inscope>true</inscope>
+    <incregexes>
+      <!-- Include common development URLs -->
+      <incregex>http://localhost:.*</incregex>
+      <incregex>https://localhost:.*</incregex>
+      <incregex>http://127\.0\.0\.1:.*</incregex>
+      <incregex>https://127\.0\.0\.1:.*</incregex>
+    </incregexes>
+    <excregexes>
+      <!-- Exclude common static resources to reduce noise -->
+      <excregex>.*\.(css|js|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)(\?.*)?$</excregex>
+      <!-- Exclude logout URLs to prevent session termination during scan -->
+      <excregex>.*/logout.*</excregex>
+      <excregex>.*/signout.*</excregex>
+    </excregexes>
+    <technology>
+      <!-- Common web technologies -->
+      <tech>Db</tech>
+      <tech>Language.HTML</tech>
+      <tech>Language.JavaScript</tech>
+      <tech>Language.JSON</tech>
+      <tech>OS</tech>
+      <tech>WS</tech>
+    </technology>
+    <urlparser>
+      <class>org.zaproxy.zap.model.StandardParameterParser</class>
+      <config></config>
+    </urlparser>
+    <postparser>
+      <class>org.zaproxy.zap.model.StandardParameterParser</class>
+      <config></config>
+    </postparser>
+    <authentication>
+      <type>0</type>
+    </authentication>
+    <users>
+    </users>
+    <forceduser>-1</forceduser>
+    <session>
+      <type>0</type>
+    </session>
+  </context>
+</configuration>

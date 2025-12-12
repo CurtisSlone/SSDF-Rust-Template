@@ -1,0 +1,333 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "🔧 Configure Project",
+            "type": "shell",
+            "command": "./scripts/configure-project.sh",
+            "group": {
+                "kind": "build",
+                "isDefault": false
+            },
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": true,
+                "panel": "new",
+                "showReuseMessage": true,
+                "clear": false
+            },
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "detail": "Configure project with your specific details (name, author, etc.)",
+            "icon": {
+                "id": "settings-gear",
+                "color": "terminal.ansiBlue"
+            }
+        },
+        {
+            "label": "Setup Development Environment",
+            "type": "shell",
+            "command": "./scripts/setup-dev-environment.sh",
+            "group": "build",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": false,
+                "clear": false
+            },
+            "problemMatcher": [],
+            "runOptions": {
+                "runOn": "default"
+            },
+            "detail": "Setup development environment secrets and configuration (NIST 800-218: PO.5.1, PO.3.2)"
+        },
+        {
+            "label": "Setup Git Configuration",
+            "type": "shell",
+            "command": "bash",
+            "args": [
+                "-c",
+                "echo '🔧 Setting up Git configuration...' && echo '' && read -p 'Enter your Git username: ' GIT_NAME && read -p 'Enter your Git email: ' GIT_EMAIL && echo '' && git config --global user.name \"$GIT_NAME\" && git config --global user.email \"$GIT_EMAIL\" && echo '✅ Git configuration updated:' && echo \"Name: $(git config --global user.name)\" && echo \"Email: $(git config --global user.email)\" && echo '' && echo '📋 Next: Configure commit signing for NIST 800-218 compliance' && echo 'See: docs/development/secure-coding.md'"
+            ],
+            "group": "build",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": true,
+                "panel": "shared",
+                "showReuseMessage": false,
+                "clear": false
+            },
+            "problemMatcher": [],
+            "runOptions": {
+                "runOn": "default"
+            },
+            "detail": "Configure Git username and email for development (NIST 800-218: PS.1.1 preparation)"
+        },
+        {
+            "label": "🔒 Security Test",
+            "type": "shell",
+            "command": "./scripts/security-test.sh",
+            "group": {
+                "kind": "test",
+                "isDefault": true
+            },
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": true,
+                "clear": true
+            },
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "detail": "Run NIST 800-218 security testing suite",
+            "icon": {
+                "id": "shield",
+                "color": "terminal.ansiGreen"
+            }
+        },
+        {
+            "label": "📋 NIST Compliance Check",
+            "type": "shell",
+            "command": "./scripts/nist-compliance-check.sh",
+            "group": "test",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": true,
+                "clear": true
+            },
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "detail": "Verify NIST SP 800-218 compliance status",
+            "icon": {
+                "id": "checklist",
+                "color": "terminal.ansiYellow"
+            }
+        },
+        {
+            "label": "🔍 Vulnerability Scan",
+            "type": "shell",
+            "command": "./scripts/vulnerability-scan.sh",
+            "group": "test",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": true,
+                "clear": true
+            },
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "detail": "Scan for security vulnerabilities",
+            "icon": {
+                "id": "search",
+                "color": "terminal.ansiRed"
+            }
+        },
+        {
+            "label": "🚀 Create Release",
+            "type": "shell",
+            "command": "./scripts/create-release.sh",
+            "group": "build",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": true,
+                "panel": "new",
+                "showReuseMessage": true,
+                "clear": false
+            },
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "detail": "Create secure release with SBOM and signatures",
+            "icon": {
+                "id": "rocket",
+                "color": "terminal.ansiMagenta"
+            }
+        },
+        {
+            "label": "📦 Build (Release)",
+            "type": "shell",
+            "command": "cargo",
+            "args": [
+                "build",
+                "--release",
+                "--all-features"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "echo": true,
+                "reveal": "silent",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": true,
+                "clear": false
+            },
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": "$rustc",
+            "detail": "Build project in release mode with all security features",
+            "icon": {
+                "id": "package",
+                "color": "terminal.ansiCyan"
+            }
+        },
+        {
+            "label": "🧪 Test (All)",
+            "type": "shell",
+            "command": "cargo",
+            "args": [
+                "test",
+                "--all-features"
+            ],
+            "group": {
+                "kind": "test",
+                "isDefault": false
+            },
+            "presentation": {
+                "echo": true,
+                "reveal": "silent",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": true,
+                "clear": false
+            },
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": "$rustc",
+            "detail": "Run all tests with full feature set",
+            "icon": {
+                "id": "beaker",
+                "color": "terminal.ansiGreen"
+            }
+        },
+        {
+            "label": "🔧 Clippy (Security)",
+            "type": "shell",
+            "command": "cargo",
+            "args": [
+                "clippy",
+                "--all-targets",
+                "--all-features",
+                "--",
+                "-D",
+                "warnings",
+                "-D",
+                "clippy::expect_used",
+                "-D",
+                "clippy::unwrap_used",
+                "-D",
+                "clippy::panic"
+            ],
+            "group": "test",
+            "presentation": {
+                "echo": true,
+                "reveal": "silent",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": true,
+                "clear": false
+            },
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": "$rustc",
+            "detail": "Run security-focused Clippy lints",
+            "icon": {
+                "id": "info",
+                "color": "terminal.ansiYellow"
+            }
+        },
+        {
+            "label": "📊 Audit Dependencies",
+            "type": "shell",
+            "command": "cargo",
+            "args": [
+                "audit"
+            ],
+            "group": "test",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": true,
+                "clear": true
+            },
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "detail": "Check dependencies for known security vulnerabilities",
+            "icon": {
+                "id": "graph",
+                "color": "terminal.ansiRed"
+            }
+        },
+        {
+            "label": "📝 Format Code",
+            "type": "shell",
+            "command": "cargo",
+            "args": [
+                "fmt"
+            ],
+            "group": "build",
+            "presentation": {
+                "echo": true,
+                "reveal": "silent",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": false,
+                "clear": false
+            },
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "detail": "Format Rust code using rustfmt",
+            "icon": {
+                "id": "symbol-ruler",
+                "color": "terminal.ansiWhite"
+            }
+        },
+        {
+            "label": "Sync ZAP Configuration",
+            "type": "shell",
+            "command": "./scripts/sync-zap-config.sh",
+            "group": {
+                "kind": "build",
+                "isDefault": false
+            },
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": true,
+                "clear": false
+            },
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [],
+            "detail": "NIST 800-218: Sync workspace ZAP configuration to daemon directory"
+        }
+    ]
+}

@@ -1,0 +1,245 @@
+# Semgrep Custom Security Rules
+# Implements: PW.5.2
+# .semgrep/rules.yml
+# Basic Semgrep SAST Rules for NIST SP 800-218 Compliance
+# Implements: PW.5.2 (Use application security testing tools)
+
+rules:
+  # Security: Prevent unsafe code without proper review
+  - id: rust-unsafe-code-detection
+    pattern: unsafe { $...BODY }
+    message: |
+      Unsafe code block detected. All unsafe code must be reviewed by security team.
+      NIST 800-218 PW.1.1 requires secure coding practices.
+    languages: [rust]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-119: Improper Restriction of Operations within the Bounds of a Memory Buffer"
+      nist-800-218: "PW.1.1"
+
+  # Security: Prevent unwrap() calls that can cause panics
+  - id: rust-unwrap-usage
+    patterns:
+      - pattern: $X.unwrap()
+      - pattern-not-inside: |
+          #[cfg(test)]
+          mod $TEST { ... }
+    message: |
+      Use of unwrap() can cause panics. Use proper error handling instead.
+      NIST 800-218 PW.1.1 requires robust error handling.
+    languages: [rust]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-252: Unchecked Return Value"
+      nist-800-218: "PW.1.1"
+
+  # Security: Prevent expect() calls that can cause panics
+  - id: rust-expect-usage
+    patterns:
+      - pattern: $X.expect($MSG)
+      - pattern-not-inside: |
+          #[cfg(test)]
+          mod $TEST { ... }
+    message: |
+      Use of expect() can cause panics. Use proper error handling instead.
+      NIST 800-218 PW.1.1 requires robust error handling.
+    languages: [rust]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-252: Unchecked Return Value"
+      nist-800-218: "PW.1.1"
+
+  # Security: Detect hardcoded secrets
+  - id: rust-hardcoded-secrets
+    patterns:
+      - pattern-regex: '(password|secret|key|token|api_key)\s*=\s*"[^"]+"'
+      - pattern-not-regex: '(password|secret|key|token|api_key)\s*=\s*"(test|example|placeholder|\$\{[^}]+\})"'
+    message: |
+      Possible hardcoded secret detected. Use environment variables or secure configuration.
+      NIST 800-218 PW.4.1 requires secure configuration management.
+    languages: [rust]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-798: Use of Hard-coded Credentials"
+      nist-800-218: "PW.4.1"
+
+  # Security: Detect SQL injection patterns
+  - id: rust-sql-injection-risk
+    patterns:
+      - pattern: |
+          format!("SELECT * FROM {} WHERE {}", $TABLE, $WHERE)
+      - pattern: |
+          format!("INSERT INTO {} VALUES ({})", $TABLE, $VALUES)
+      - pattern: |
+          format!("UPDATE {} SET {} WHERE {}", $TABLE, $SET, $WHERE)
+      - pattern: |
+          format!("DELETE FROM {} WHERE {}", $TABLE, $WHERE)
+    message: |
+      Potential SQL injection vulnerability. Use parameterized queries instead.
+      NIST 800-218 PW.1.1 requires input validation and secure coding practices.
+    languages: [rust]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command"
+      nist-800-218: "PW.1.1"
+
+  # Security: Detect command injection patterns
+  - id: rust-command-injection-risk
+    patterns:
+      - pattern: |
+          Command::new("sh").arg("-c").arg($CMD)
+      - pattern: |
+          Command::new("bash").arg("-c").arg($CMD)
+      - pattern: |
+          std::process::Command::new("sh").arg("-c").arg($CMD)
+    message: |
+      Potential command injection vulnerability. Avoid shell execution with user input.
+      NIST 800-218 PW.1.1 requires secure coding practices.
+    languages: [rust]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-78: Improper Neutralization of Special Elements used in an OS Command"
+      nist-800-218: "PW.1.1"
+
+  # Security: Detect path traversal vulnerabilities
+  - id: rust-path-traversal-risk
+    patterns:
+      - pattern: |
+          std::fs::File::open($PATH)
+      - pattern: |
+          std::fs::read_to_string($PATH)
+      - pattern: |
+          std::fs::read($PATH)
+    message: |
+      Potential path traversal vulnerability. Validate file paths before use.
+      NIST 800-218 PW.1.1 requires input validation.
+    languages: [rust]
+    severity: WARNING
+    metadata:
+      category: security
+      cwe: "CWE-22: Improper Limitation of a Pathname to a Restricted Directory"
+      nist-800-218: "PW.1.1"
+
+  # Security: Detect weak cryptographic algorithms
+  - id: rust-weak-crypto-md5
+    patterns:
+      - pattern: Md5::new()
+      - pattern: md5::Md5::new()
+    message: |
+      MD5 is cryptographically broken. Use SHA-256 or stronger algorithms.
+      NIST 800-218 PW.1.1 requires strong cryptography.
+    languages: [rust]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-327: Use of a Broken or Risky Cryptographic Algorithm"
+      nist-800-218: "PW.1.1"
+
+  # Security: Detect weak cryptographic algorithms
+  - id: rust-weak-crypto-sha1
+    patterns:
+      - pattern: Sha1::new()
+      - pattern: sha1::Sha1::new()
+    message: |
+      SHA-1 is cryptographically weak. Use SHA-256 or stronger algorithms.
+      NIST 800-218 PW.1.1 requires strong cryptography.
+    languages: [rust]
+    severity: WARNING
+    metadata:
+      category: security
+      cwe: "CWE-327: Use of a Broken or Risky Cryptographic Algorithm"
+      nist-800-218: "PW.1.1"
+
+  # Security: Detect unvalidated redirects
+  - id: rust-open-redirect
+    patterns:
+      - pattern: |
+          Response::redirect($URL)
+      - pattern: |
+          Redirect::to($URL)
+    message: |
+      Potential open redirect vulnerability. Validate redirect URLs.
+      NIST 800-218 PW.1.1 requires input validation.
+    languages: [rust]
+    severity: WARNING
+    metadata:
+      category: security
+      cwe: "CWE-601: URL Redirection to Untrusted Site"
+      nist-800-218: "PW.1.1"
+
+  # Security: Detect println! in production code (information disclosure)
+  - id: rust-println-in-production
+    patterns:
+      - pattern: println!($...ARGS)
+      - pattern-not-inside: |
+          #[cfg(test)]
+          mod $TEST { ... }
+      - pattern-not-inside: |
+          #[cfg(debug_assertions)]
+          $...BODY
+    message: |
+      println! macro found in production code. Use proper logging instead.
+      NIST 800-218 PO.5.3 requires secure logging practices.
+    languages: [rust]
+    severity: WARNING
+    metadata:
+      category: security
+      cwe: "CWE-532: Insertion of Sensitive Information into Log File"
+      nist-800-218: "PO.5.3"
+
+  # Code Quality: Detect TODO/FIXME in security-related code
+  - id: rust-security-todos
+    patterns:
+      - pattern-regex: "(?i)(TODO|FIXME|HACK).*(?:security|auth|crypto|password|secret)"
+    message: |
+      Security-related TODO/FIXME found. Complete security implementations before release.
+      NIST 800-218 PW.1.1 requires complete secure implementation.
+    languages: [rust]
+    severity: WARNING
+    metadata:
+      category: security
+      nist-800-218: "PW.1.1"
+
+  # Security: Detect use of deprecated functions
+  - id: rust-deprecated-functions
+    patterns:
+      - pattern: std::mem::uninitialized()
+      - pattern: std::mem::zeroed()
+    message: |
+      Use of deprecated unsafe functions. Use safe alternatives.
+      NIST 800-218 PW.1.1 requires secure coding practices.
+    languages: [rust]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-665: Improper Initialization"
+      nist-800-218: "PW.1.1"
+
+  # Security: Detect integer overflow potential
+  - id: rust-integer-overflow-risk
+    patterns:
+      - pattern: $X + $Y
+      - pattern: $X * $Y
+      - pattern-inside: |
+          fn $FUNC(...) -> u8 { ... }
+      - pattern-inside: |
+          fn $FUNC(...) -> u16 { ... }
+      - pattern-inside: |
+          fn $FUNC(...) -> u32 { ... }
+      - pattern-inside: |
+          fn $FUNC(...) -> usize { ... }
+    message: |
+      Potential integer overflow. Consider using checked arithmetic operations.
+      NIST 800-218 PW.1.1 requires secure coding practices.
+    languages: [rust]
+    severity: INFO
+    metadata:
+      category: security
+      cwe: "CWE-190: Integer Overflow or Wraparound"
+      nist-800-218: "PW.1.1"
